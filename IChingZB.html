@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>易經占卜 · 六爻排盤</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --border: #dcd6c8;
+      --text: #22201d;
+      --muted: #6e685f;
+      --accent: #8c2d19;
+      --accent-hover: #6e2111;
+      --yang: #22201d;
+      --yin: #22201d;
+      --dot: #d9381e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Input Grid */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 540px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fbfaf7;
+    }
+
+    .field-box label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field-box input {
+      width: 100%;
+      max-width: 120px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      padding: 0.45rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .field-box input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Buttons */
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f0ece1;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .main-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    /* Hexagram Display */
+    .hexagram-stage {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 1.25rem;
+      align-items: center;
+      min-height: 220px;
+    }
+
+    @media (max-width: 480px) {
+      .hexagram-stage {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .trigram-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 180px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    @media (max-width: 480px) {
+      .trigram-labels {
+        flex-direction: row;
+        height: auto;
+        justify-content: space-around;
+      }
+    }
+
+    .trigram-box {
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      background: #fbfaf7;
+      border: 1px solid var(--border);
+    }
+
+    .yao-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0.5rem 0;
+    }
+
+    .yao-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 18px;
+    }
+
+    .yao-line {
+      flex: 1;
+      max-width: 240px;
+      height: 14px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.25;
+      transform: translateY(6px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .yao-line.anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .yao-line.yang .segment {
+      width: 100%;
+      height: 100%;
+      background: var(--yang);
+      border-radius: 2px;
+    }
+
+    .yao-line.yin .segment {
+      width: 44%;
+      height: 100%;
+      background: var(--yin);
+      border-radius: 2px;
+    }
+
+    .yao-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--dot);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .yao-dot.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .yao-bian-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .yao-bian-text.show {
+      opacity: 1;
+    }
+
+    .yao-bian-text a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent);
+    }
+
+    .gua-link-wrap {
+      margin-top: 1rem;
+      text-align: right;
+    }
+
+    .gua-link-wrap a {
+      font-size: 0.88rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .gua-link-wrap a:hover {
+      text-decoration: underline;
+    }
+
+    /* History Section */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .history-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      background: #fbfaf7;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .history-list li a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .history-list li span.time {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .empty-hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+     <!-- Plum Blossom Numerology 梅花易數 -->
+      <h1>易數占卜</h1>
+      <p class="subtitle">[梅花易數] 輸入三組三位數（下卦 · 上卦 · 變爻），自動推演六爻卦象</p>
+    </header>
+
+    <!-- Input & Actions Card -->
+    <section class="card" data-zb-actions>
+      <form id="mainForm" autocomplete="off" onsubmit="return false;">
+        <div class="input-grid">
+          <div class="field-box">
+            <label for="x">下卦（三位數）</label>
+            <input id="x" type="text" inputmode="numeric" maxlength="3" placeholder="000" />
+            <button type="button" data-action="random" data-target="x">偶然</button>
+          </div>
+
+          <div class="field-box">
+            <label for="s">上卦（三位數）</label>
+            <input id="s" type="text" inputmode="numeric" maxlength="3" placeholder="000" />
+            <button type="button" data-action="random" data-target="s">偶然</button>
+          </div>
+
+          <div class="field-box">
+            <label for="y">變爻（三位數）</label>
+            <input id="y" type="text" inputmode="numeric" maxlength="3" placeholder="000" />
+            <button type="button" data-action="random" data-target="y">偶然</button>
+          </div>
+        </div>
+
+        <div class="main-actions">
+          <button type="button" class="primary" data-action="calculate">排盤推演</button>
+          <button type="button" data-action="reset">重置</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Hexagram Stage Card -->
+    <section class="card">
+      <div class="hexagram-stage">
+        <div class="trigram-labels">
+          <div class="trigram-box" id="label-shang">上卦</div>
+          <div class="trigram-box" id="label-xia">下卦</div>
+        </div>
+
+        <!-- 6 Lines rendered top (6th) to bottom (1st) -->
+        <div class="yao-stack">
+          <div class="yao-row">
+            <div class="yao-line" id="yline6"></div>
+            <span class="yao-dot" id="ydot6"></span>
+            <span class="yao-bian-text" id="ybt6"></span>
+          </div>
+          <div class="yao-row">
+            <div class="yao-line" id="yline5"></div>
+            <span class="yao-dot" id="ydot5"></span>
+            <span class="yao-bian-text" id="ybt5"></span>
+          </div>
+          <div class="yao-row">
+            <div class="yao-line" id="yline4"></div>
+            <span class="yao-dot" id="ydot4"></span>
+            <span class="yao-bian-text" id="ybt4"></span>
+          </div>
+          <div class="yao-row">
+            <div class="yao-line" id="yline3"></div>
+            <span class="yao-dot" id="ydot3"></span>
+            <span class="yao-bian-text" id="ybt3"></span>
+          </div>
+          <div class="yao-row">
+            <div class="yao-line" id="yline2"></div>
+            <span class="yao-dot" id="ydot2"></span>
+            <span class="yao-bian-text" id="ybt2"></span>
+          </div>
+          <div class="yao-row">
+            <div class="yao-line" id="yline1"></div>
+            <span class="yao-dot" id="ydot1"></span>
+            <span class="yao-bian-text" id="ybt1"></span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- History Card -->
+    <section class="card">
+      <div class="history-header">
+        <h2>History</h2>
+        <div class="history-actions" data-zb-history-actions>
+          <button type="button" data-action="export">Export TXT</button>
+          <button type="button" data-action="clear">Clear</button>
+        </div>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+    </section>
+  </div>
+
+  <!-- Shared Core Module (zb-shared equivalent) -->
+  <script>
+var _$_8793=["\x20\x69\x73\x20\x6E\x6F\x74\x20\x69\x74\x65\x72\x61\x62\x6C\x65","\x5B\x6F\x62\x6A\x65\x63\x74\x20\x41\x72\x72\x61\x79\x5D","\x75\x6E\x64\x65\x66\x69\x6E\x65\x64","\x66\x75\x6E\x63\x74\x69\x6F\x6E","\x72\x65\x74\x75\x72\x6E","\x6E\x75\x6D\x62\x65\x72","\x56\x61\x6C\x75\x65\x20\x69\x73\x20\x6E\x6F\x74\x20\x69\x74\x65\x72\x61\x62\x6C\x65","\u4E0A\u5366","\u4E0B\u5366","\u4E0A","\u4E0B","\u723B\u8B8A","\u521D","\u4E8C","\u4E09","\u56DB","\u4E94","\u4E7E","\u5151","\u96E2","\u9707","\u5DFD","\u574E","\u826E","\u5764","\x64\x69\x76\x69\x6E\x61\x74\x69\x6F\x6E\x2D\x68\x69\x73\x74\x6F\x72\x79\x2E\x74\x78\x74","\x6B\x75\x6E","\x71\x69\x61\x6E","\x64\x75\x69","\x6C\x69","\x7A\x68\x65\x6E","\x78\x75\x6E","\x6B\x61\x6E","\x67\x65\x6E","\u2637","\u2630","\u2631","\u2632","\u2633","\u2634","\u2635","\u2636","\x30\x30\x30","\x31\x31\x31","\x31\x31\x30","\x31\x30\x31","\x31\x30\x30","\x30\x31\x31","\x30\x31\x30","\x30\x30\x31","\x36","\x31","\x32","\x33","\x34","\x35","\x69\x6E\x70\x75\x74","","\x69\x6E\x70\x75\x74\x5B\x74\x79\x70\x65\x3D\x22\x74\x65\x78\x74\x22\x5D","\x7A\x75\x69\x61\x69\x2E\x6D\x65\x2F\x7A\x62","\x68\x69\x73\x74\x6F\x72\x79\x2E\x74\x78\x74","\x68\x69\x73\x74\x6F\x72\x79\x2D\x6C\x69\x73\x74","\x20\x2D\x3E\x20","\x5D\x20","\x5B","\x0A","\x74\x65\x78\x74\x2F\x70\x6C\x61\x69\x6E\x3B\x63\x68\x61\x72\x73\x65\x74\x3D\x75\x74\x66\x2D\x38","\x61","\x65\x6D\x70\x74\x79\x2D\x68\x69\x6E\x74","\u66AB\u7121\u5360\u535C\u8A18\u9304","\x5F\x62\x6C\x61\x6E\x6B","\x6E\x6F\x6F\x70\x65\x6E\x65\x72\x20\x6E\x6F\x72\x65\x66\x65\x72\x72\x65\x72","\x73\x70\x61\x6E","\x74\x69\x6D\x65","\x7A\x62\x2D\x73\x68\x61\x72\x65\x64\x2E\x6A\x73\x20\x6D\x75\x73\x74\x20\x62\x65\x20\x6C\x6F\x61\x64\x65\x64\x20\x62\x65\x66\x6F\x72\x65\x20\x7A\x62\x2E\x6A\x73","\x68\x74\x74\x70\x73\x3A\x2F\x2F\x7A\x75\x69\x61\x69\x2E\x6D\x65\x2F\x62\x67\x2F\x23","\x78","\x73","\x79","\x62\x72","\x7A\x62\x5F\x6C\x61\x62\x65\x6C\x5F\x79\x61\x6F","\x7A\x62\x5F\x79\x61\x6F\x5F\x73\x75\x66\x66\x69\x78","\x79\x6C\x69\x6E\x65","\x79\x64\x6F\x74","\x79\x62\x74","\x79\x61\x6F\x2D\x6C\x69\x6E\x65\x20","\x79\x61\x6E\x67","\x79\x69\x6E","\x64\x69\x76","\x73\x65\x67\x6D\x65\x6E\x74","\x61\x6E\x69\x6D","\x79\x61\x6F\x2D\x64\x6F\x74","\x79\x61\x6F\x2D\x62\x69\x61\x6E\x2D\x74\x65\x78\x74","\x73\x68\x6F\x77","\x67\x75\x61\x2D\x77\x72\x61\x70","\x6C\x61\x62\x65\x6C\x2D\x73\x68\x61\x6E\x67","\x6C\x61\x62\x65\x6C\x2D\x78\x69\x61","\x20","\x7A\x62\x5F","\x7A\x62\x5F\x75\x70\x70\x65\x72\x5F\x70\x72\x65\x66\x69\x78","\x7A\x62\x5F\x6C\x6F\x77\x65\x72\x5F\x70\x72\x65\x66\x69\x78","\x2D","\x20\xB7\x20","\x7A\x62\x5F\x6C\x61\x62\x65\x6C\x5F\x73\x68\x61\x6E\x67","\x7A\x62\x5F\x6C\x61\x62\x65\x6C\x5F\x78\x69\x61","\x23","\x79\x61\x6F\x2D\x6C\x69\x6E\x65","\x7A\x62\x5F\x68\x69\x73\x74\x6F\x72\x79\x5F\x65\x78\x70\x6F\x72\x74\x5F\x66\x69\x6C\x65\x6E\x61\x6D\x65","\x6D\x61\x69\x6E\x46\x6F\x72\x6D","\x5B\x64\x61\x74\x61\x2D\x7A\x62\x2D\x61\x63\x74\x69\x6F\x6E\x73\x5D","\x63\x6C\x69\x63\x6B","\x5B\x64\x61\x74\x61\x2D\x61\x63\x74\x69\x6F\x6E\x5D","\x64\x61\x74\x61\x2D\x61\x63\x74\x69\x6F\x6E","\x72\x61\x6E\x64\x6F\x6D","\x64\x61\x74\x61\x2D\x74\x61\x72\x67\x65\x74","\x63\x61\x6C\x63\x75\x6C\x61\x74\x65","\x72\x65\x73\x65\x74","\x5B\x64\x61\x74\x61\x2D\x7A\x62\x2D\x68\x69\x73\x74\x6F\x72\x79\x2D\x61\x63\x74\x69\x6F\x6E\x73\x5D","\x65\x78\x70\x6F\x72\x74","\x63\x6C\x65\x61\x72","\x6C\x6F\x61\x64\x69\x6E\x67","\x44\x4F\x4D\x43\x6F\x6E\x74\x65\x6E\x74\x4C\x6F\x61\x64\x65\x64"];var _$jsoTake=function(c,b){if(c==null){throw  new TypeError(c+ _$_8793[0x0])};if(Object.prototype.toString.call(c)===_$_8793[0x1]){return c};if( typeof Symbol!=_$_8793[0x2]&& typeof c[Symbol.iterator]==_$_8793[0x3]){var a=c[Symbol.iterator](),d=[],e;while((b<0||d.length<b)&&!(e=a.next()).done){d.push(e.value)};if(b>=0&&(!e||!e.done)&& typeof a[_$_8793[0x4]]==_$_8793[0x3]){a[_$_8793[0x4]]()};return d};if( typeof c.length==_$_8793[0x5]){return Array.prototype.slice.call(c)};throw  new TypeError(_$_8793[0x6])};(function(h){'use strict';var j={zb_label_shang:_$_8793[0x7],zb_label_xia:_$_8793[0x8],zb_upper_prefix:_$_8793[0x9],zb_lower_prefix:_$_8793[0xa],zb_yao_suffix:_$_8793[0xb],zb_label_yao1:_$_8793[0xc],zb_label_yao2:_$_8793[0xd],zb_label_yao3:_$_8793[0xe],zb_label_yao4:_$_8793[0xf],zb_label_yao5:_$_8793[0x10],zb_label_yao6:_$_8793[0x9],zb_qian:_$_8793[0x11],zb_dui:_$_8793[0x12],zb_li:_$_8793[0x13],zb_zhen:_$_8793[0x14],zb_xun:_$_8793[0x15],zb_kan:_$_8793[0x16],zb_gen:_$_8793[0x17],zb_kun:_$_8793[0x18],zb_history_export_filename:_$_8793[0x19]};var q={name:[_$_8793[0x1a],_$_8793[0x1b],_$_8793[0x1c],_$_8793[0x1d],_$_8793[0x1e],_$_8793[0x1f],_$_8793[0x20],_$_8793[0x21]],symbol:[_$_8793[0x22],_$_8793[0x23],_$_8793[0x24],_$_8793[0x25],_$_8793[0x26],_$_8793[0x27],_$_8793[0x28],_$_8793[0x29]],binary:[_$_8793[0x2a],_$_8793[0x2b],_$_8793[0x2c],_$_8793[0x2d],_$_8793[0x2e],_$_8793[0x2f],_$_8793[0x30],_$_8793[0x31]],yaoNames:[_$_8793[0x32],_$_8793[0x33],_$_8793[0x34],_$_8793[0x35],_$_8793[0x36],_$_8793[0x37]]};function p(ba){return Object.prototype.hasOwnProperty.call(j,ba)?j[ba]:ba}function g(){var R= new Uint32Array(4);if(h.crypto&&h.crypto.getRandomValues){h.crypto.getRandomValues(R)}else {(function(){var S=Date.now();R[0]=S>>>0;R[1]=(S^0x9e3779b9)>>>0;R[2]=(Math.random()*0xffffffff)>>>0;R[3]=(Math.random()*0xffffffff)>>>0}).call(this)};var N,N=_$jsoTake((R),4),z=N[0],O=N[1],P=N[2],Q=N[3];return function(){z>>>=0;O>>>=0;P>>>=0;Q>>>=0;var T=(z+ O)|0;z=O^(O>>>9);O=(P+ (P<<3))|0;P=(P<<21)|(P>>>11);Q=(Q+ 1)|0;T=(T+ Q)|0;P=(P+ T)|0;return (T>>>0)/ 4294967296}}var k=g();function l(V,U){return Math.floor(k()*(U- V+ 1))+ V}function m(W,X,Y){W.addEventListener(_$_8793[0x38],function(){var Z=W.value.replace(/\D/g,_$_8793[0x39]).slice(0,X);if(W.value!==Z){W.value=Z};if(Z.length===X&& typeof Y===_$_8793[0x3]){Y(W)}})}function f(J){if(!J){return};var K=Array.from(J.querySelectorAll(_$_8793[0x3a]));K.forEach(function(M,L){M.addEventListener(_$_8793[0x38],function(){if(M.value.length===3&&K[L+ 1]){K[L+ 1].focus()}})})}var i={config:{storageKey:_$_8793[0x3b],exportFilename:_$_8793[0x3c],listContainerId:_$_8793[0x3d]},items:[],init:function(v){Object.assign(this.config,v);try{var u=localStorage.getItem(this.config.storageKey);this.items=u?JSON.parse(u):[]}catch(_){this.items=[]};this.render()},save:function(y,x){var w={title:y,href:x,time: new Date().toLocaleString()};this.items.unshift(w);if(this.items.length>50){this.items.pop()};this._persist();this.render()},clearAll:function(){this.items=[];this._persist();this.render()},exportTxt:function(){if(!this.items.length){return};var B=this.items.map(function(D){return (_$_8793[0x40].concat((D.time),_$_8793[0x3f]).concat((D.title),_$_8793[0x3e]).concat((D.href)))});var A= new Blob([B.join(_$_8793[0x41])],{type:_$_8793[0x42]});var C=URL.createObjectURL(A);var z=document.createElement(_$_8793[0x43]);z.href=C;z.download=this.config.exportFilename;z.click();URL.revokeObjectURL(C)},_persist:function(){try{localStorage.setItem(this.config.storageKey,JSON.stringify(this.items))}catch(_){}},render:function(){var F=document.getElementById(this.config.listContainerId);if(!F){return};F.textContent=_$_8793[0x39];if(!this.items.length){var E=document.createElement(_$_8793[0x1d]);E.className=_$_8793[0x44];E.textContent=_$_8793[0x45];F.appendChild(E);return};this.items.forEach(function(D){var G=document.createElement(_$_8793[0x1d]);var H=document.createElement(_$_8793[0x43]);H.href=D.href;H.target=_$_8793[0x46];H.rel=_$_8793[0x47];H.textContent=D.title;var I=document.createElement(_$_8793[0x48]);I.className=_$_8793[0x49];I.textContent=D.time;G.appendChild(H);G.appendChild(I);F.appendChild(G)})}};h.ZB={t:p,trigram:q,randomInt:l,sanitizeNumberInput:m,bindNumberChain:f,history:i}})(window);(function(h){'use strict';var bl=h.ZB;if(!bl){console.error(_$_8793[0x4a]);return};var be={baseUrl:_$_8793[0x4b],digitRegex:/^\d{3}$/,fieldIds:[_$_8793[0x4c],_$_8793[0x4d],_$_8793[0x4e]]};var bg=null;var bb=[];function bd(){bb.forEach(function(bD){return clearTimeout(bD)});bb=[]}function bk(W,cc,cd){if(!W){return};W.textContent=_$_8793[0x39];W.appendChild(document.createTextNode(cc));W.appendChild(document.createElement(_$_8793[0x4f]));W.appendChild(document.createTextNode(cd))}function bi(bm,bL,x){bd();var bM=bl.trigram.yaoNames[bL];var bN=bl.t(_$_8793[0x50]+ bM)+ bl.t(_$_8793[0x51]);for(var bK=0;bK<6;bK++){(function(bK){var bS=bK+ 1;var bR=document.getElementById(_$_8793[0x52]+ bS);var bQ=document.getElementById(_$_8793[0x53]+ bS);var bP=document.getElementById(_$_8793[0x54]+ bS);if(!bR){return};var bO=bm.charAt(bK)===_$_8793[0x33];var bV=bL===bS||(bL===0&&bK===5);bR.className=_$_8793[0x55]+ (bO?_$_8793[0x56]:_$_8793[0x57]);bR.textContent=_$_8793[0x39];var bU=document.createElement(_$_8793[0x58]);bU.className=_$_8793[0x59];bR.appendChild(bU);if(!bO){(function(){var bW=document.createElement(_$_8793[0x58]);bW.className=_$_8793[0x59];bR.appendChild(bW)}).call(this)};var bT=setTimeout(function(){bR.classList.add(_$_8793[0x5a])},bK*50);bb.push(bT);if(bQ){bQ.className=_$_8793[0x5b]};if(bP){bP.className=_$_8793[0x5c];bP.textContent=_$_8793[0x39]};if(bV){if(bQ){bb.push(setTimeout(function(){return bQ.classList.add(_$_8793[0x5d])},150))};if(bP){bb.push(setTimeout(function(){var bX=document.createElement(_$_8793[0x43]);bX.href=x;bX.target=_$_8793[0x46];bX.rel=_$_8793[0x47];bX.textContent=bN;bP.appendChild(bX);bP.classList.add(_$_8793[0x5d])},150))}}}).call(this,bK)}}function bc(){var bv=document.getElementById(_$_8793[0x4c]);var bs=document.getElementById(_$_8793[0x4d]);var bz=document.getElementById(_$_8793[0x4e]);if(!bv||!bs ||!bz){return};var bx=bv.value;var bu=bs.value;var bA=bz.value;if(!(be.digitRegex.test(bx)&&be.digitRegex.test(bu)&&be.digitRegex.test(bA))){return};var bw=Number(bx)%8;var bt=Number(bu)%8;var bn=Number(bA)%6;var bm=bl.trigram.binary[bw]+ bl.trigram.binary[bt];var x=be.baseUrl+ bm;var bp=document.getElementById(_$_8793[0x5e]);if(bp){bp.href=x};var bq=document.getElementById(_$_8793[0x5f]);var br=document.getElementById(_$_8793[0x60]);bk(bq,(_$_8793[0x39].concat((bl.trigram.symbol[bt]),_$_8793[0x61]).concat((bt===0?8:bt))),(_$_8793[0x39].concat((bl.t(_$_8793[0x63]))).concat((bl.t(_$_8793[0x62]+ bl.trigram.name[bt])))));bk(br,(_$_8793[0x39].concat((bl.t(_$_8793[0x64]))).concat((bl.t(_$_8793[0x62]+ bl.trigram.name[bw])))),(_$_8793[0x39].concat((bl.trigram.symbol[bw]),_$_8793[0x61]).concat((bw===0?8:bw))));bi(bm,bn,x);var bo=(_$_8793[0x39].concat((bx),_$_8793[0x65]).concat((bu),_$_8793[0x65]).concat((bA)));if(bo!==bg){(function(){bg=bo;var bC=(_$_8793[0x39].concat((bw)).concat((bt)).concat((bn)));var bB=(_$_8793[0x39].concat((bC),_$_8793[0x61]))+ (_$_8793[0x39].concat((bl.t(_$_8793[0x64]))).concat((bl.t(_$_8793[0x62]+ bl.trigram.name[bw]))))+ (_$_8793[0x39].concat((bl.t(_$_8793[0x63]))).concat((bl.t(_$_8793[0x62]+ bl.trigram.name[bt])),_$_8793[0x66]))+ (_$_8793[0x39].concat((bl.t(_$_8793[0x50]+ bl.trigram.yaoNames[bn]))).concat((bl.t(_$_8793[0x51]))));bl.history.save(bB,x)}).call(this)}}function bj(){bd();be.fieldIds.forEach(function(bD){var W=document.getElementById(bD);if(W){W.value=_$_8793[0x39]}});var bq=document.getElementById(_$_8793[0x5f]);var br=document.getElementById(_$_8793[0x60]);if(bq){bq.textContent=bl.t(_$_8793[0x67])};if(br){br.textContent=bl.t(_$_8793[0x68])};var bp=document.getElementById(_$_8793[0x5e]);if(bp){bp.href=_$_8793[0x69]};for(var bY=1;bY<=6;bY++){(function(){var cb=document.getElementById(_$_8793[0x52]+ bY);var ca=document.getElementById(_$_8793[0x53]+ bY);var bZ=document.getElementById(_$_8793[0x54]+ bY);if(cb){cb.className=_$_8793[0x6a];cb.textContent=_$_8793[0x39]};if(ca){ca.className=_$_8793[0x5b]};if(bZ){bZ.className=_$_8793[0x5c];bZ.textContent=_$_8793[0x39]}}).call(this)};bg=null}function bf(bE){var W=document.getElementById(bE);if(!W){return};W.value=String(bl.randomInt(100,999));bc()}function bh(){bl.history.init({storageKey:_$_8793[0x3b],exportFilename:bl.t(_$_8793[0x6b]),listContainerId:_$_8793[0x3d]});bl.bindNumberChain(document.getElementById(_$_8793[0x6c]));be.fieldIds.forEach(function(bD){var W=document.getElementById(bD);if(W){bl.sanitizeNumberInput(W,3,bc)}});var bF=document.querySelector(_$_8793[0x6d]);if(bF){bF.addEventListener(_$_8793[0x6e],function(bJ){var bI=bJ.target.closest(_$_8793[0x6f]);if(!bI){return};var bH=bI.getAttribute(_$_8793[0x70]);if(bH===_$_8793[0x71]){bf(bI.getAttribute(_$_8793[0x72]))}else {if(bH===_$_8793[0x73]){bc()}else {if(bH===_$_8793[0x74]){bj()}}}})};var bG=document.querySelector(_$_8793[0x75]);if(bG){bG.addEventListener(_$_8793[0x6e],function(bJ){var bI=bJ.target.closest(_$_8793[0x6f]);if(!bI){return};var bH=bI.getAttribute(_$_8793[0x70]);if(bH===_$_8793[0x76]){bl.history.exportTxt()};if(bH===_$_8793[0x77]){bl.history.clearAll()}})}}if(document.readyState===_$_8793[0x78]){document.addEventListener(_$_8793[0x79],bh)}else {bh()}})(window)  </script>
+</body>
+</html>s
