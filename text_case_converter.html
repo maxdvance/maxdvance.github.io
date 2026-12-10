@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upper Case & Text Case Converter — Convert Town Utility</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shadow-brand-600/20">
+                    Aa
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Upper Case Converter</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400 border border-brand-200/60 dark:border-brand-500/20">
+                            Text Utility
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Instant client-side text case transformation</p>
+                </div>
+            </div>
+
+            <!-- Header Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Live Auto-Convert Toggle -->
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors">
+                    <input type="checkbox" id="autoConvertToggle" checked class="sr-only peer">
+                    <div class="relative w-8 h-4 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-brand-600"></div>
+                    <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Live</span>
+                </label>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+        <!-- Transformation Mode Selector Bar -->
+        <section aria-label="Case Transformation Modes" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 px-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Select Case Format</span>
+                <span id="activeModeHint" class="text-xs text-slate-500 dark:text-slate-400">Converts every letter into uppercase capitals.</span>
+            </div>
+            
+            <!-- Pills Container -->
+            <div id="modeButtonsContainer" class="flex flex-wrap gap-2">
+                <!-- Populated dynamically via JS for clean event handling -->
+            </div>
+        </section>
+
+        <!-- Dual-Pane Input & Output Editor -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 flex-1">
+            
+            <!-- Input Card -->
+            <div class="flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-brand-500/30 focus-within:border-brand-500 transition-all">
+                <!-- Input Toolbar -->
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"></span>
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">Input Text</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="sampleBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="Load sample text">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-500"></i>
+                            <span>Sample</span>
+                        </button>
+                        <button id="pasteBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="Paste from clipboard">
+                            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                            <span>Paste</span>
+                        </button>
+                        <button id="clearBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Clear text">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textarea -->
+                <div class="relative flex-1 flex flex-col min-h-[260px] sm:min-h-[340px]">
+                    <textarea 
+                        id="inputText" 
+                        placeholder="Type or paste your text here to convert it immediately..." 
+                        spellcheck="false"
+                        class="w-full flex-1 p-4 sm:p-5 bg-transparent resize-none border-0 focus:outline-none text-base leading-relaxed text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                    ></textarea>
+                </div>
+
+                <!-- Manual Convert Footer (Visible when Live toggle is OFF) -->
+                <div id="manualConvertBar" class="hidden px-4 py-2.5 bg-brand-50/70 dark:bg-brand-950/30 border-t border-brand-100 dark:border-brand-900/50 flex items-center justify-between">
+                    <span class="text-xs text-brand-700 dark:text-brand-300">Live conversion paused</span>
+                    <button id="manualConvertBtn" class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors">
+                        Convert Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output Card -->
+            <div class="flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <!-- Output Toolbar -->
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">Converted Result</h2>
+                        <span id="currentBadge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">UPPER CASE</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="swapBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="Move output to input for chained conversion">
+                            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
+                            <span>Swap</span>
+                        </button>
+                        <button id="downloadBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="Download as .txt file">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>.txt</span>
+                        </button>
+                        <button id="copyBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white shadow-sm shadow-brand-600/20 transition-all" title="Copy to clipboard (Ctrl/Cmd + Enter)">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copyBtnText">Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Textarea (Read-only for effortless selection & scrolling) -->
+                <div class="relative flex-1 flex flex-col min-h-[260px] sm:min-h-[340px] bg-slate-50/40 dark:bg-slate-950/30">
+                    <textarea 
+                        id="outputText" 
+                        readonly
+                        placeholder="Your converted text will appear here..." 
+                        class="w-full flex-1 p-4 sm:p-5 bg-transparent resize-none border-0 focus:outline-none text-base leading-relaxed text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                    ></textarea>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Live Statistics & Shortcut Bar -->
+        <section aria-label="Text Statistics" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 py-3.5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-6 gap-y-2 w-full sm:w-auto">
+                <div class="flex items-baseline gap-1.5">
+                    <span id="statChars" class="font-mono font-semibold text-sm text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Characters</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="statCharsNoSpaces" class="font-mono font-semibold text-sm text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">No Spaces</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="statWords" class="font-mono font-semibold text-sm text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Words</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="statSentences" class="font-mono font-semibold text-sm text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Sentences</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="statLines" class="font-mono font-semibold text-sm text-slate-900 dark:text-white">0</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Lines</span>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
+                <span>Shortcut:</span>
+                <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-700">Ctrl</kbd>
+                <span>+</span>
+                <kbd class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-700">Enter</kbd>
+                <span>to copy</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/60 dark:border-slate-800/60">
+        <p>100% browser-based processing. Your text never leaves your device.</p>
+        <p>Inspired by Convert Town Text Utilities</p>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg">
+        <i id="toastIcon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMessage">Copied to clipboard!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CASE TRANSFORMATION DEFINITIONS & LOGIC
+        // ==========================================
+        const MINOR_WORDS = new Set([
+            'a', 'an', 'the', 'and', 'but', 'or', 'for', 'nor', 'on', 'at', 
+            'to', 'from', 'by', 'in', 'of', 'up', 'as', 'via', 'with'
+        ]);
+
+        // Helper to split text into clean word tokens for programming cases (camel, snake, kebab, Pascal)
+        function tokenizeWords(str) {
+            return str
+                .replace(/([a-z])([A-Z])/g, '$1 $2') // split camelCase boundaries
+                .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2') // split acronyms like HTMLParser -> HTML Parser
+                .replace(/[^a-zA-Z0-9]+/g, ' ') // replace non-alphanumeric with spaces
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+        }
+
+        const CASE_MODES = [
+            {
+                id: 'upper',
+                label: 'UPPER CASE',
+                hint: 'Converts every character into uppercase capitals.',
+                transform: (text) => text.toUpperCase()
+            },
+            {
+                id: 'lower',
+                label: 'lower case',
+                hint: 'Converts every character into lowercase letters.',
+                transform: (text) => text.toLowerCase()
+            },
+            {
+                id: 'title',
+                label: 'Title Case',
+                hint: 'Capitalizes major words while keeping minor articles/prepositions lowercase.',
+                transform: (text) => {
+                    return text.toLowerCase().replace(/\b([a-z0-9']+)\b/gi, (match, word, offset) => {
+                        // Always capitalize first word or words following sentence-ending punctuation or newlines
+                        const precedingText = text.slice(0, offset);
+                        const isStartOfSentence = offset === 0 || /[.!?\n]\s*$/.test(precedingText);
+                        if (isStartOfSentence || !MINOR_WORDS.has(word.toLowerCase())) {
+                            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                        }
+                        return word.toLowerCase();
+                    });
+                }
+            },
+            {
+                id: 'sentence',
+                label: 'Sentence case',
+                hint: 'Capitalizes the first letter of each sentence.',
+                transform: (text) => {
+                    const lower = text.toLowerCase();
+                    return lower.replace(/(^\s*|[.!?]\s+|\n\s*)([a-z])/g, (match, prefix, char) => {
+                        return prefix + char.toUpperCase();
+                    });
+                }
+            },
+            {
+                id: 'capitalized',
+                label: 'Capitalized Case',
+                hint: 'Capitalizes the first letter of every single word.',
+                transform: (text) => {
+                    return text.toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase());
+                }
+            },
+            {
+                id: 'camel',
+                label: 'camelCase',
+                hint: 'Joins words together with the first word lowercase and subsequent words capitalized.',
+                transform: (text) => {
+                    return text.split('\n').map(line => {
+                        const words = tokenizeWords(line);
+                        if (words.length === 0) return '';
+                        return words.map((w, idx) => {
+                            const lw = w.toLowerCase();
+                            return idx === 0 ? lw : lw.charAt(0).toUpperCase() + lw.slice(1);
+                        }).join('');
+                    }).join('\n');
+                }
+            },
+            {
+                id: 'pascal',
+                label: 'PascalCase',
+                hint: 'Joins words together with the first letter of every word capitalized.',
+                transform: (text) => {
+                    return text.split('\n').map(line => {
+                        const words = tokenizeWords(line);
+                        return words.map(w => {
+                            const lw = w.toLowerCase();
+                            return lw.charAt(0).toUpperCase() + lw.slice(1);
+                        }).join('');
+                    }).join('\n');
+                }
+            },
+            {
+                id: 'snake',
+                label: 'snake_case',
+                hint: 'Replaces spaces and punctuation with underscores in lowercase.',
+                transform: (text) => {
+                    return text.split('\n').map(line => {
+                        return tokenizeWords(line).map(w => w.toLowerCase()).join('_');
+                    }).join('\n');
+                }
+            },
+            {
+                id: 'kebab',
+                label: 'kebab-case',
+                hint: 'Replaces spaces and punctuation with hyphens in lowercase.',
+                transform: (text) => {
+                    return text.split('\n').map(line => {
+                        return tokenizeWords(line).map(w => w.toLowerCase()).join('-');
+                    }).join('\n');
+                }
+            },
+            {
+                id: 'alternating',
+                label: 'aLtErNaTiNg cAsE',
+                hint: 'Alternates between lowercase and uppercase for each letter.',
+                transform: (text) => {
+                    let toggle = false;
+                    return text.split('').map(char => {
+                        if (/[a-zA-Z]/.test(char)) {
+                            const res = toggle ? char.toUpperCase() : char.toLowerCase();
+                            toggle = !toggle;
+                            return res;
+                        }
+                        return char;
+                    }).join('');
+                }
+            },
+            {
+                id: 'inverse',
+                label: 'iNVERSE cASE',
+                hint: 'Inverts the current capitalization of every character.',
+                transform: (text) => {
+                    return text.split('').map(char => {
+                        if (char === char.toUpperCase() && char !== char.toLowerCase()) {
+                            return char.toLowerCase();
+                        }
+                        if (char === char.toLowerCase() && char !== char.toUpperCase()) {
+                            return char.toUpperCase();
+                        }
+                        return char;
+                    }).join('');
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE & DOM REFERENCES
+        // ==========================================
+        let currentModeId = 'upper';
+        let isAutoConvert = true;
+        let toastTimeout = null;
+
+        const inputTextEl = document.getElementById('inputText');
+        const outputTextEl = document.getElementById('outputText');
+        const modeButtonsContainer = document.getElementById('modeButtonsContainer');
+        const activeModeHintEl = document.getElementById('activeModeHint');
+        const currentBadgeEl = document.getElementById('currentBadge');
+        const autoConvertToggle = document.getElementById('autoConvertToggle');
+        const manualConvertBar = document.getElementById('manualConvertBar');
+        const manualConvertBtn = document.getElementById('manualConvertBtn');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // Action Buttons
+        const sampleBtn = document.getElementById('sampleBtn');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const swapBtn = document.getElementById('swapBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyBtnText = document.getElementById('copyBtnText');
+
+        // Stats Elements
+        const statChars = document.getElementById('statChars');
+        const statCharsNoSpaces = document.getElementById('statCharsNoSpaces');
+        const statWords = document.getElementById('statWords');
+        const statSentences = document.getElementById('statSentences');
+        const statLines = document.getElementById('statLines');
+
+        // ==========================================
+        // 3. INITIALIZATION & UI RENDERING
+        // ==========================================
+        function init() {
+            // Initialize Theme from localStorage or system preference
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+
+            renderModeButtons();
+            updateStats('');
+            lucide.createIcons();
+        }
+
+        function renderModeButtons() {
+            modeButtonsContainer.innerHTML = '';
+            CASE_MODES.forEach(mode => {
+                const btn = document.createElement('button');
+                const isActive = mode.id === currentModeId;
+                btn.type = 'button';
+                btn.dataset.mode = mode.id;
+                btn.textContent = mode.label;
+                
+                // Styling for active vs inactive pills
+                btn.className = isActive
+                    ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 text-white shadow-sm shadow-brand-600/20 transition-all'
+                    : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition-all';
+
+                btn.addEventListener('click', () => {
+                    selectMode(mode.id);
+                });
+
+                modeButtonsContainer.appendChild(btn);
+            });
+        }
+
+        function selectMode(modeId) {
+            currentModeId = modeId;
+            const modeObj = CASE_MODES.find(m => m.id === modeId);
+            if (!modeObj) return;
+
+            activeModeHintEl.textContent = modeObj.hint;
+            currentBadgeEl.textContent = modeObj.label;
+            renderModeButtons();
+            performConversion();
+        }
+
+        // ==========================================
+        // 4. CONVERSION & STATISTICS ENGINE
+        // ==========================================
+        function performConversion() {
+            const rawText = inputTextEl.value;
+            const modeObj = CASE_MODES.find(m => m.id === currentModeId);
+            if (!modeObj) return;
+
+            if (!rawText) {
+                outputTextEl.value = '';
+                updateStats('');
+                return;
+            }
+
+            try {
+                outputTextEl.value = modeObj.transform(rawText);
+            } catch (err) {
+                console.error('Conversion error:', err);
+                outputTextEl.value = rawText;
+            }
+            updateStats(rawText);
+        }
+
+        function updateStats(text) {
+            const chars = text.length;
+            const charsNoSpaces = text.replace(/\s/g, '').length;
+            const trimmed = text.trim();
+            const words = trimmed ? trimmed.split(/\s+/).length : 0;
+            const sentences = trimmed ? trimmed.split(/[.!?]+(?=\s|$)/).filter(s => s.trim().length > 0).length : 0;
+            const lines = text === '' ? 0 : text.split(/\r\n|\r|\n/).length;
+
+            statChars.textContent = chars.toLocaleString();
+            statCharsNoSpaces.textContent = charsNoSpaces.toLocaleString();
+            statWords.textContent = words.toLocaleString();
+            statSentences.textContent = sentences.toLocaleString();
+            statLines.textContent = lines.toLocaleString();
+        }
+
+        // ==========================================
+        // 5. UTILITY ACTIONS & NOTIFICATIONS
+        // ==========================================
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = message;
+            if (isError) {
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.className = 'w-4 h-4 text-rose-400 dark:text-rose-600';
+            } else {
+                toastIcon.setAttribute('data-lucide', 'check-circle-2');
+                toastIcon.className = 'w-4 h-4 text-emerald-400 dark:text-emerald-600';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-16', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2400);
+        }
+
+        function copyOutput() {
+            const content = outputTextEl.value;
+            if (!content) {
+                showToast('Nothing to copy yet!', true);
+                return;
+            }
+
+            // Reliable copy using textarea selection + execCommand fallback for iframe support
+            outputTextEl.select();
+            outputTextEl.setSelectionRange(0, 999999);
+            try {
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                
+                // Button visual feedback
+                copyBtnText.textContent = 'Copied!';
+                copyBtn.classList.replace('bg-brand-600', 'bg-emerald-600');
+                copyBtn.classList.replace('hover:bg-brand-700', 'hover:bg-emerald-700');
+                showToast('Converted text copied to clipboard!');
+
+                setTimeout(() => {
+                    copyBtnText.textContent = 'Copy';
+                    copyBtn.classList.replace('bg-emerald-600', 'bg-brand-600');
+                    copyBtn.classList.replace('hover:bg-emerald-700', 'hover:bg-brand-700');
+                }, 1800);
+            } catch (err) {
+                showToast('Unable to copy text.', true);
+            }
+        }
+
+        function downloadTxt() {
+            const content = outputTextEl.value;
+            if (!content) {
+                showToast('Nothing to download yet!', true);
+                return;
+            }
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `converted-${currentModeId}-text.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded as .txt file');
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const text = await navigator.clipboard.readText();
+                    inputTextEl.value = text;
+                    if (isAutoConvert) {
+                        performConversion();
+                    } else {
+                        updateStats(text);
+                    }
+                    showToast('Pasted from clipboard');
+                } else {
+                    inputTextEl.focus();
+                    showToast('Press Ctrl+V / Cmd+V to paste', true);
+                }
+            } catch (err) {
+                inputTextEl.focus();
+                showToast('Browser blocked clipboard read — press Ctrl+V', true);
+            }
+        }
+
+        // ==========================================
+        // 6. EVENT LISTENERS
+        // ==========================================
+        inputTextEl.addEventListener('input', () => {
+            if (isAutoConvert) {
+                performConversion();
+            } else {
+                updateStats(inputTextEl.value);
+            }
+        });
+
+        autoConvertToggle.addEventListener('change', (e) => {
+            isAutoConvert = e.target.checked;
+            if (isAutoConvert) {
+                manualConvertBar.classList.add('hidden');
+                performConversion();
+            } else {
+                manualConvertBar.classList.remove('hidden');
+            }
+        });
+
+        manualConvertBtn.addEventListener('click', () => {
+            performConversion();
+            showToast('Text converted');
+        });
+
+        sampleBtn.addEventListener('click', () => {
+            const sample = "Welcome to the Upper Case & Text Case Converter!\n\nWhether you're fixing accidental caps lock, formatting blog headlines in Title Case, or preparing variable names like user_profile_id and fetchUserData, this tool converts your text cleanly in real time.";
+            inputTextEl.value = sample;
+            if (isAutoConvert) {
+                performConversion();
+            } else {
+                updateStats(sample);
+            }
+            showToast('Sample text loaded');
+        });
+
+        pasteBtn.addEventListener('click', pasteFromClipboard);
+
+        clearBtn.addEventListener('click', () => {
+            if (!inputTextEl.value && !outputTextEl.value) return;
+            inputTextEl.value = '';
+            outputTextEl.value = '';
+            updateStats('');
+            inputTextEl.focus();
+            showToast('Workspace cleared');
+        });
+
+        swapBtn.addEventListener('click', () => {
+            if (!outputTextEl.value) {
+                showToast('No output text to swap!', true);
+                return;
+            }
+            inputTextEl.value = outputTextEl.value;
+            performConversion();
+            showToast('Output moved to input');
+        });
+
+        copyBtn.addEventListener('click', copyOutput);
+        downloadBtn.addEventListener('click', downloadTxt);
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        // Keyboard shortcut: Ctrl/Cmd + Enter to copy output
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                copyOutput();
+            }
+        });
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
