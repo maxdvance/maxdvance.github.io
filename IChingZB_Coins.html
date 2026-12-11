@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>易經占卜 · 金錢卦六爻排盤</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --border: #dcd6c8;
+      --text: #22201d;
+      --muted: #6e685f;
+      --accent: #8c2d19;
+      --accent-hover: #6e2111;
+      --soft-bg: #fbfaf7;
+      --dot: #d9381e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "PingFang SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f0ece1;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .main-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* 6-Throw Coin Grid (初爻 to 上爻) */
+    .throws-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 620px) {
+      .throws-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .throws-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .throw-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      background: var(--soft-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .throw-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .throw-badge {
+      font-size: 0.78rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #efeae0;
+      color: var(--text);
+    }
+
+    .throw-badge.moving {
+      background: rgba(217, 56, 30, 0.14);
+      color: var(--dot);
+      font-weight: 700;
+    }
+
+    .coins-row {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .coin-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .coin-btn.head {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .coin-btn.tail {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .throw-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Hexagram Stage */
+    .gua-summary {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .gua-summary span.muted {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hexagram-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 560px) {
+      .hexagram-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-col {
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+
+    .board-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.65rem;
+      text-align: center;
+    }
+
+    .yao-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .yao-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 18px;
+    }
+
+    .yao-pos {
+      width: 28px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .yao-line {
+      flex: 1;
+      height: 12px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.25;
+      transform: translateY(4px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .yao-line.anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .yao-line.yang .segment {
+      width: 100%;
+      height: 100%;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .yao-line.yin .segment {
+      width: 44%;
+      height: 100%;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .yao-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--dot);
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .yao-dot.show {
+      opacity: 1;
+    }
+
+    .yao-tag {
+      width: 42px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .yao-tag.moving {
+      color: var(--dot);
+      font-weight: 700;
+    }
+
+    /* History Section */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .history-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+
+    .history-list li a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .history-list li span.time {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .empty-hint {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>金錢卦占卜</h1>
+      <p class="subtitle">[三枚銅錢起卦] 擲六次（初爻至上爻），每爻三枚硬幣：1 = 陽（正），0 = 陰（反）</p>
+    </header>
+
+    <!-- Coin Throw Controls -->
+    <section class="card" id="coin-controls">
+      <div class="main-actions">
+        <button type="button" class="primary" id="btn-toss-all">擲六爻（全盤起卦）</button>
+        <button type="button" id="btn-reset">重置</button>
+      </div>
+      <div class="throws-grid" id="throws-grid"></div>
+    </section>
+
+    <!-- Hexagram Stage (本卦 & 之卦) -->
+    <section class="card">
+      <div class="gua-summary">
+        <div id="summary-ben">本卦：<span class="muted">尚未起卦</span></div>
+        <div id="summary-zhi">之卦：<span class="muted">尚未起卦</span></div>
+      </div>
+
+      <div class="hexagram-stage">
+        <div class="board-col">
+          <div class="board-title" id="title-ben">本卦（由上而下）</div>
+          <div class="yao-stack" id="stack-ben"></div>
+        </div>
+        <div class="board-col">
+          <div class="board-title" id="title-zhi">之卦 / 變卦（由上而下）</div>
+          <div class="yao-stack" id="stack-zhi"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Card -->
+    <section class="card">
+      <div class="history-header">
+        <h2>History</h2>
+        <div class="history-actions" id="history-actions">
+          <button type="button" data-action="export">Export TXT</button>
+          <button type="button" data-action="clear">Clear</button>
+        </div>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+    </section>
+  </div>
+
+  <script>
+var _$_a8eb=["\u521D\u723B","\u4E8C\u723B","\u4E09\u723B","\u56DB\u723B","\u4E94\u723B","\u4E0A\u723B","\u8001\u967D","\u5C11\u9670","\u5C11\u967D","\u8001\u9670","\u4E7E","\u2630","\u514C","\u2631","\u96E2","\u2632","\u9707","\u2633","\u5DFD","\u2634","\u574E","\u2635","\u826E","\u2636","\u5764","\u2637","","\x31","\x30","\u70BA","\x7A\x75\x69\x61\x69\x2E\x6D\x65\x2F\x63\x6F\x69\x6E\x2D\x67\x75\x61","\x63\x6F\x69\x6E\x2D\x64\x69\x76\x69\x6E\x61\x74\x69\x6F\x6E\x2D\x68\x69\x73\x74\x6F\x72\x79\x2E\x74\x78\x74","\x20\x2D\x3E\x20","\x5D\x20","\x5B","\x0A","\x74\x65\x78\x74\x2F\x70\x6C\x61\x69\x6E\x3B\x63\x68\x61\x72\x73\x65\x74\x3D\x75\x74\x66\x2D\x38","\x61","\x68\x69\x73\x74\x6F\x72\x79\x2D\x6C\x69\x73\x74","\x6C\x69","\x65\x6D\x70\x74\x79\x2D\x68\x69\x6E\x74","\u66AB\u7121\u5360\u535C\u8A18\u9304","\x5F\x62\x6C\x61\x6E\x6B","\x6E\x6F\x6F\x70\x65\x6E\x65\x72\x20\x6E\x6F\x72\x65\x66\x65\x72\x72\x65\x72","\x73\x70\x61\x6E","\x74\x69\x6D\x65","\x74\x68\x72\x6F\x77\x73\x2D\x67\x72\x69\x64","\x64\x69\x76","\x74\x68\x72\x6F\x77\x2D\x62\x6F\x78","\x74\x68\x72\x6F\x77\x2D\x62\x6F\x78\x2D","\x74\x68\x72\x6F\x77\x2D\x68\x65\x61\x64\x65\x72","\x74\x68\x72\x6F\x77\x2D\x62\x61\x64\x67\x65","\x74\x68\x72\x6F\x77\x2D\x62\x61\x64\x67\x65\x2D","\u672A\u64F2","\x63\x6F\x69\x6E\x73\x2D\x72\x6F\x77","\x62\x75\x74\x74\x6F\x6E","\x63\x6F\x69\x6E\x2D\x62\x74\x6E\x20\x74\x61\x69\x6C","\u9EDE\u64CA\u5207\u63DB\u6B63\x28\x31\x29\x2F\u53CD\x28\x30\x29","\x3F","\x74\x68\x72\x6F\x77\x2D\x6D\x65\x74\x61","\x74\x68\x72\x6F\x77\x2D\x6D\x65\x74\x61\x2D","\u9EDE\u64CA\u64F2\u5E63\u6216\u5168\u76E4\u8D77\u5366","\u64F2\u6B64\u723B","\x79\x61\x6F\x2D\x72\x6F\x77","\x79\x61\x6F\x2D\x70\x6F\x73","\x79\x61\x6F\x2D\x6C\x69\x6E\x65","\x2D\x6C\x69\x6E\x65\x2D","\x79\x61\x6F\x2D\x64\x6F\x74","\x2D\x64\x6F\x74\x2D","\x79\x61\x6F\x2D\x74\x61\x67","\x2D\x74\x61\x67\x2D","\x73\x74\x61\x63\x6B\x2D\x62\x65\x6E","\x73\x74\x61\x63\x6B\x2D\x7A\x68\x69","\x79\x61\x6E\x67","\x79\x69\x6E","\x79\x61\x6F\x2D\x6C\x69\x6E\x65\x20","\x73\x65\x67\x6D\x65\x6E\x74","\x61\x6E\x69\x6D","\x79\x61\x6F\x2D\x64\x6F\x74\x20\x73\x68\x6F\x77","\x79\x61\x6F\x2D\x74\x61\x67\x20\x6D\x6F\x76\x69\x6E\x67","\x2E\x63\x6F\x69\x6E\x2D\x62\x74\x6E","\x68\x65\x61\x64","\x74\x61\x69\x6C","\x63\x6F\x69\x6E\x2D\x62\x74\x6E\x20","\x74\x68\x72\x6F\x77\x2D\x62\x61\x64\x67\x65\x20\x6D\x6F\x76\x69\x6E\x67","\x20\xB7\x20\u8B8A","\x2C\x20","\x5D\x20\u548C\x20\x3D\x20","\u8B8A\u723B","\u4E4B\u723B","\x73\x75\x6D\x6D\x61\x72\x79\x2D\x62\x65\x6E","\x73\x75\x6D\x6D\x61\x72\x79\x2D\x7A\x68\x69","\u672C\u5366\uFF1A\x3C\x73\x70\x61\x6E\x20\x63\x6C\x61\x73\x73\x3D\x22\x6D\x75\x74\x65\x64\x22\x3E\u8ACB\u5B8C\u6210\u516D\u723B\u8D77\u5366\x3C\x2F\x73\x70\x61\x6E\x3E","\u4E4B\u5366\uFF1A\x3C\x73\x70\x61\x6E\x20\x63\x6C\x61\x73\x73\x3D\x22\x6D\x75\x74\x65\x64\x22\x3E\u8ACB\u5B8C\u6210\u516D\u723B\u8D77\u5366\x3C\x2F\x73\x70\x61\x6E\x3E","\x29","\x28","\uFF09","\uFF08","\u672C\u5366\uFF1A","\u3001","\uFF09\xB7\x20\u8B8A\u723B\uFF1A","\u4E4B\u5366\uFF1A","\uFF08\u975C\u5366\uFF0C\u7121\u8B8A\u723B\uFF09","\x2D","\x68\x74\x74\x70\x73\x3A\x2F\x2F\x7A\x75\x69\x61\x69\x2E\x6D\x65\x2F\x62\x67\x2F\x23","\x5D","\x20\x5B","\x20\u2192\x20","\x63\x6C\x69\x63\x6B","\x62\x74\x6E\x2D\x74\x6F\x73\x73\x2D\x61\x6C\x6C","\x62\x74\x6E\x2D\x72\x65\x73\x65\x74","\x5B\x64\x61\x74\x61\x2D\x74\x6F\x73\x73\x2D\x69\x6E\x64\x65\x78\x5D","\x5B\x64\x61\x74\x61\x2D\x79\x61\x6F\x2D\x69\x6E\x64\x65\x78\x5D\x5B\x64\x61\x74\x61\x2D\x63\x6F\x69\x6E\x2D\x69\x6E\x64\x65\x78\x5D","\x5B\x64\x61\x74\x61\x2D\x61\x63\x74\x69\x6F\x6E\x5D","\x65\x78\x70\x6F\x72\x74","\x63\x6C\x65\x61\x72","\x68\x69\x73\x74\x6F\x72\x79\x2D\x61\x63\x74\x69\x6F\x6E\x73","\x6C\x6F\x61\x64\x69\x6E\x67","\x44\x4F\x4D\x43\x6F\x6E\x74\x65\x6E\x74\x4C\x6F\x61\x64\x65\x64"];(function(i){'use strict';var s=[_$_a8eb[0x0],_$_a8eb[0x1],_$_a8eb[0x2],_$_a8eb[0x3],_$_a8eb[0x4],_$_a8eb[0x5]];var t={3:{name:_$_a8eb[0x6],originalIsYang:true,changedIsYang:false,moving:true},2:{name:_$_a8eb[0x7],originalIsYang:false,changedIsYang:false,moving:false},1:{name:_$_a8eb[0x8],originalIsYang:true,changedIsYang:true,moving:false},0:{name:_$_a8eb[0x9],originalIsYang:false,changedIsYang:true,moving:true}};var r={'\x31\x31\x31':{name:_$_a8eb[0xa],symbol:_$_a8eb[0xb]},'\x31\x31\x30':{name:_$_a8eb[0xc],symbol:_$_a8eb[0xd]},'\x31\x30\x31':{name:_$_a8eb[0xe],symbol:_$_a8eb[0xf]},'\x31\x30\x30':{name:_$_a8eb[0x10],symbol:_$_a8eb[0x11]},'\x30\x31\x31':{name:_$_a8eb[0x12],symbol:_$_a8eb[0x13]},'\x30\x31\x30':{name:_$_a8eb[0x14],symbol:_$_a8eb[0x15]},'\x30\x30\x31':{name:_$_a8eb[0x16],symbol:_$_a8eb[0x17]},'\x30\x30\x30':{name:_$_a8eb[0x18],symbol:_$_a8eb[0x19]}};var p=[null,null,null,null,null,null];var k=null;var a=[];function f(){if(i.crypto&&i.crypto.getRandomValues){var bh= new Uint32Array(1);i.crypto.getRandomValues(bh);return (bh[0]&1)===1?1:0};return Math.random()>0.5?1:0}function g(){return [f(),f(),f()]}function d(){a.forEach(function(ba){return clearTimeout(ba)});a=[]}function h(bi,bj,bk){var bl=(_$_a8eb[0x1a].concat((bi?1:0)).concat((bj?1:0)).concat((bk?1:0)));return r[bl]}function e(bf){var bd=h(bf[0],bf[1],bf[2]);var be=h(bf[3],bf[4],bf[5]);var bb=bf.map(function(bg){return (bg?_$_a8eb[0x1b]:_$_a8eb[0x1c])}).join(_$_a8eb[0x1a]);var bc=be.name===bd.name?(_$_a8eb[0x1a].concat((be.name),_$_a8eb[0x1d]).concat((be.name))):(_$_a8eb[0x1a].concat((be.symbol)).concat((be.name)).concat((bd.symbol)).concat((bd.name)));return {lower:bd,upper:be,fullName:bc,binary6:bb}}var j={storageKey:_$_a8eb[0x1e],exportFilename:_$_a8eb[0x1f],items:[],init:function(){try{var u=localStorage.getItem(this.storageKey);this.items=u?JSON.parse(u):[]}catch(_){this.items=[]};this.render()},save:function(w,v){this.items.unshift({title:w,href:v,time: new Date().toLocaleString()});if(this.items.length>50){this.items.pop()};this._persist();this.render()},clearAll:function(){this.items=[];this._persist();this.render()},exportTxt:function(){if(!this.items.length){return};var z=this.items.map(function(B){return (_$_a8eb[0x22].concat((B.time),_$_a8eb[0x21]).concat((B.title),_$_a8eb[0x20]).concat((B.href)))});var y= new Blob([z.join(_$_a8eb[0x23])],{type:_$_a8eb[0x24]});var A=URL.createObjectURL(y);var x=document.createElement(_$_a8eb[0x25]);x.href=A;x.download=this.exportFilename;x.click();URL.revokeObjectURL(A)},_persist:function(){try{localStorage.setItem(this.storageKey,JSON.stringify(this.items))}catch(_){}},render:function(){var D=document.getElementById(_$_a8eb[0x26]);if(!D){return};D.textContent=_$_a8eb[0x1a];if(!this.items.length){var C=document.createElement(_$_a8eb[0x27]);C.className=_$_a8eb[0x28];C.textContent=_$_a8eb[0x29];D.appendChild(C);return};this.items.forEach(function(B){var E=document.createElement(_$_a8eb[0x27]);var F=document.createElement(_$_a8eb[0x25]);F.href=B.href;F.target=_$_a8eb[0x2a];F.rel=_$_a8eb[0x2b];F.textContent=B.title;var G=document.createElement(_$_a8eb[0x2c]);G.className=_$_a8eb[0x2d];G.textContent=B.time;E.appendChild(F);E.appendChild(G);D.appendChild(E)})}};function c(){var Q=document.getElementById(_$_a8eb[0x2e]);Q.textContent=_$_a8eb[0x1a];for(var P=0;P<6;P++){(function(){var X=document.createElement(_$_a8eb[0x2f]);X.className=_$_a8eb[0x30];X.id=(_$_a8eb[0x31].concat((P)));var W=document.createElement(_$_a8eb[0x2f]);W.className=_$_a8eb[0x32];var V=document.createElement(_$_a8eb[0x2c]);V.textContent=s[P];var U=document.createElement(_$_a8eb[0x2c]);U.className=_$_a8eb[0x33];U.id=(_$_a8eb[0x34].concat((P)));U.textContent=_$_a8eb[0x35];W.appendChild(V);W.appendChild(U);var T=document.createElement(_$_a8eb[0x2f]);T.className=_$_a8eb[0x36];for(var Y=0;Y<3;Y++){(function(){var Z=document.createElement(_$_a8eb[0x37]);Z.type=_$_a8eb[0x37];Z.className=_$_a8eb[0x38];Z.dataset.yaoIndex=String(P);Z.dataset.coinIndex=String(Y);Z.title=_$_a8eb[0x39];Z.textContent=_$_a8eb[0x3a];T.appendChild(Z)}).call(this)};var S=document.createElement(_$_a8eb[0x2f]);S.className=_$_a8eb[0x3b];S.id=(_$_a8eb[0x3c].concat((P)));S.textContent=_$_a8eb[0x3d];var R=document.createElement(_$_a8eb[0x37]);R.type=_$_a8eb[0x37];R.dataset.tossIndex=String(P);R.textContent=_$_a8eb[0x3e];X.appendChild(W);X.appendChild(T);X.appendChild(S);X.appendChild(R);Q.appendChild(X)}).call(this)}}function b(){[_$_a8eb[0x47],_$_a8eb[0x48]].forEach(function(J){var I=document.getElementById(J);I.textContent=_$_a8eb[0x1a];for(var H=5;H>=0;H--){(function(){var O=document.createElement(_$_a8eb[0x2f]);O.className=_$_a8eb[0x3f];var N=document.createElement(_$_a8eb[0x2c]);N.className=_$_a8eb[0x40];N.textContent=s[H].slice(0,1);var M=document.createElement(_$_a8eb[0x2f]);M.className=_$_a8eb[0x41];M.id=(_$_a8eb[0x1a].concat((J),_$_a8eb[0x42]).concat((H)));var L=document.createElement(_$_a8eb[0x2c]);L.className=_$_a8eb[0x43];L.id=(_$_a8eb[0x1a].concat((J),_$_a8eb[0x44]).concat((H)));var K=document.createElement(_$_a8eb[0x2c]);K.className=_$_a8eb[0x45];K.id=(_$_a8eb[0x1a].concat((J),_$_a8eb[0x46]).concat((H)));O.appendChild(N);O.appendChild(M);O.appendChild(L);O.appendChild(K);I.appendChild(O)}).call(this)}})}function n(J,bv,bx,bw,bC,bt){var by=document.getElementById((_$_a8eb[0x1a].concat((J),_$_a8eb[0x42]).concat((bv))));var bu=document.getElementById((_$_a8eb[0x1a].concat((J),_$_a8eb[0x44]).concat((bv))));var bB=document.getElementById((_$_a8eb[0x1a].concat((J),_$_a8eb[0x46]).concat((bv))));if(!by||!bu ||!bB){return};by.className=(_$_a8eb[0x4b].concat((bx?_$_a8eb[0x49]:_$_a8eb[0x4a])));by.textContent=_$_a8eb[0x1a];var bz=document.createElement(_$_a8eb[0x2f]);bz.className=_$_a8eb[0x4c];by.appendChild(bz);if(!bx){(function(){var bD=document.createElement(_$_a8eb[0x2f]);bD.className=_$_a8eb[0x4c];by.appendChild(bD)}).call(this)};var bA=setTimeout(function(){return by.classList.add(_$_a8eb[0x4d])},bt);a.push(bA);bu.className=bw?_$_a8eb[0x4e]:_$_a8eb[0x43];bB.className=bw?_$_a8eb[0x4f]:_$_a8eb[0x45];bB.textContent=bC||_$_a8eb[0x1a]}function o(){d();for(var bE=0;bE<6;bE++){(function(bE){var bR=p[bE];var bQ=document.getElementById((_$_a8eb[0x34].concat((bE))));var bP=document.getElementById((_$_a8eb[0x3c].concat((bE))));var bO=document.getElementById((_$_a8eb[0x31].concat((bE))));var bV=bO.querySelectorAll(_$_a8eb[0x50]);if(!bR){bQ.className=_$_a8eb[0x33];bQ.textContent=_$_a8eb[0x35];bP.textContent=_$_a8eb[0x3d];bV.forEach(function(bs){bs.className=_$_a8eb[0x38];bs.textContent=_$_a8eb[0x3a]});n(_$_a8eb[0x47],bE,false,false,_$_a8eb[0x1a],0);n(_$_a8eb[0x48],bE,false,false,_$_a8eb[0x1a],0);return};var bU=bR[0]+ bR[1]+ bR[2];var bT=t[bU];bR.forEach(function(bX,bW){var bs=bV[bW];bs.className=(_$_a8eb[0x53].concat((bX===1?_$_a8eb[0x51]:_$_a8eb[0x52])));bs.textContent=String(bX)});bQ.className=bT.moving?_$_a8eb[0x54]:_$_a8eb[0x33];bQ.textContent=bT.moving?(_$_a8eb[0x1a].concat((bT.name),_$_a8eb[0x55])):bT.name;bP.textContent=(_$_a8eb[0x22].concat((bR.join(_$_a8eb[0x56])),_$_a8eb[0x57]).concat((bU)));var bS=bE*45;n(_$_a8eb[0x47],bE,bT.originalIsYang,bT.moving,bT.moving?_$_a8eb[0x58]:bT.name,bS);n(_$_a8eb[0x48],bE,bT.changedIsYang,bT.moving,bT.moving?_$_a8eb[0x59]:_$_a8eb[0x1a],bS)}).call(this,bE)};var bF=p.every(function(bY){return Array.isArray(bY)&&bY.length===3});var bK=document.getElementById(_$_a8eb[0x5a]);var bL=document.getElementById(_$_a8eb[0x5b]);if(!bF){bK.innerHTML=_$_a8eb[0x5c];bL.innerHTML=_$_a8eb[0x5d];return};var bJ=p.map(function(bZ){return t[bZ[0]+ bZ[1]+ bZ[2]]});var bG=bJ.map(function(ca){return ca.originalIsYang});var bM=bJ.map(function(ca){return ca.changedIsYang});var bI=bJ.map(function(ca,cb){return (ca.moving?(_$_a8eb[0x1a].concat((s[cb]),_$_a8eb[0x5f]).concat((ca.name),_$_a8eb[0x5e])):null)}).filter(Boolean);var bH=e(bG);var bN=e(bM);bK.textContent=(_$_a8eb[0x62].concat((bH.fullName),_$_a8eb[0x61]).concat((bH.binary6),_$_a8eb[0x60]));bL.textContent=bI.length?(_$_a8eb[0x65].concat((bN.fullName),_$_a8eb[0x61]).concat((bN.binary6),_$_a8eb[0x64]).concat((bI.join(_$_a8eb[0x63])))):(_$_a8eb[0x65].concat((bN.fullName),_$_a8eb[0x66]));var bl=p.map(function(bY){return bY.join(_$_a8eb[0x1a])}).join(_$_a8eb[0x67]);if(bl!==k){(function(){k=bl;var cd=(_$_a8eb[0x68].concat((bH.binary6)));var cc=(_$_a8eb[0x1a].concat((bH.fullName),_$_a8eb[0x6b]).concat((bN.fullName),_$_a8eb[0x6a]).concat((bl),_$_a8eb[0x69]));j.save(cc,cd)}).call(this)}}function q(){p=[g(),g(),g(),g(),g(),g()];o()}function m(){p=[null,null,null,null,null,null];k=null;o()}function l(){c();b();j.init();o();document.getElementById(_$_a8eb[0x6d]).addEventListener(_$_a8eb[0x6c],q);document.getElementById(_$_a8eb[0x6e]).addEventListener(_$_a8eb[0x6c],m);document.getElementById(_$_a8eb[0x2e]).addEventListener(_$_a8eb[0x6c],function(bo){var bp=bo.target.closest(_$_a8eb[0x6f]);if(bp){var bm=Number(bp.dataset.tossIndex);p[bm]=g();o();return};var bn=bo.target.closest(_$_a8eb[0x70]);if(bn){(function(){var br=Number(bn.dataset.yaoIndex);var bq=Number(bn.dataset.coinIndex);if(!p[br]){p[br]=[0,0,0]};p[br][bq]=p[br][bq]===1?0:1;o()}).call(this)}});document.getElementById(_$_a8eb[0x74]).addEventListener(_$_a8eb[0x6c],function(bo){var bs=bo.target.closest(_$_a8eb[0x71]);if(!bs){return};if(bs.dataset.action===_$_a8eb[0x72]){j.exportTxt()};if(bs.dataset.action===_$_a8eb[0x73]){j.clearAll()}})}if(document.readyState===_$_a8eb[0x75]){document.addEventListener(_$_a8eb[0x76],l)}else {l()}})(window)  </script>
+</body>
+</html>
