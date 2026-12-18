@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聖誕禮物隨機抽籤 App - Secret Santa Gift Exchange</title>
+    <style>
+        :root {
+            --primary-red: #C4262E;
+            --dark-blue: #0A1931;
+            --gold: #FFD700;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #0d234a 0%, #050d1e 100%);
+            color: #222;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Snowing Animation Canvas */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(13, 30, 61, 0.85);
+            border: 3px solid #b8860b;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            z-index: 2;
+            position: relative;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Header with Christmas House Theme */
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .header-house {
+            background: #a31c22;
+            border: 3px solid #f4c430;
+            border-radius: 16px;
+            padding: 12px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+        }
+
+        .header-house::before {
+            content: '⭐';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            color: #f4c430;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* Cards styling */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border: 2px solid #ddd;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--primary-red);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .count-badge {
+            background: #e67e22;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        /* Input Area */
+        textarea {
+            width: 100%;
+            height: 90px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-red);
+        }
+
+        .input-hint {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Control Buttons */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-all {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: white;
+            border: 2px solid #ffd700;
+        }
+
+        .btn-all:hover {
+            background: linear-gradient(135deg, #f44336, #c62828);
+        }
+
+        .btn-indiv {
+            background: linear-gradient(135deg, #1976d2, #0d47a1);
+            color: white;
+            border: 2px solid #90caf9;
+        }
+
+        .btn-indiv:hover {
+            background: linear-gradient(135deg, #2196f3, #1565c0);
+        }
+
+        .btn-reset {
+            background: #607d8b;
+            color: white;
+            grid-column: span 2;
+            font-size: 13px;
+            padding: 8px;
+        }
+
+        /* Rules Notification */
+        .rules-bar {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        /* Results Display */
+        .results-container {
+            max-height: 280px;
+            overflow-y: auto;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.04);
+            padding: 4px;
+        }
+
+        .pair-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border-left: 5px solid var(--primary-red);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .giver {
+            font-weight: bold;
+            color: #333;
+            width: 35%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .arrow {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .receiver-box {
+            width: 50%;
+            text-align: right;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .revealed-name {
+            font-weight: bold;
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px dashed #2e7d32;
+        }
+
+        .btn-draw-single {
+            background: #ff9800;
+            color: white;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            box-shadow: none;
+        }
+
+        .btn-draw-single:hover {
+            background: #f57c00;
+        }
+
+        .hidden-gift {
+            font-size: 12px;
+            color: #777;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #777;
+            padding: 24px;
+            font-size: 13px;
+        }
+
+        /* Alert / Modal for individual draws */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 10;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            max-width: 360px;
+            width: 100%;
+            border: 3px solid #f4c430;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            color: var(--primary-red);
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .modal-result {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 16px 0;
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            border: 2px solid #81c784;
+        }
+
+        .modal-btn {
+            background: var(--primary-red);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        /* Footer credits */
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Snowing Animation Canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-house">
+                <h1>🎄 聖誕禮物隨機抽籤 App 🎁</h1>
+                <p>Secret Santa Gift Exchange</p>
+            </div>
+        </div>
+
+        <!-- Participant Input Section -->
+        <div class="card">
+            <div class="card-title">
+                <span>👥 參加者名單 (每行一人)</span>
+                <span class="count-badge" id="count-badge">0 人</span>
+            </div>
+            <textarea id="names-input" placeholder="請輸入名字，每行一人，例如：&#10;陳小明&#10;李美玲&#10;張偉健&#10;王詩雅&#10;劉德華&#10;林嘉欣">陳小明&#10;李美玲&#10;張偉健&#10;王詩雅&#10;劉德華&#10;林嘉欣</textarea>
+            <div class="input-hint">💡 至少 2 人才能抽籤。自動排除抽到自己。</div>
+        </div>
+
+        <!-- Control Action Buttons -->
+        <div class="btn-group">
+            <button class="btn-all" onclick="drawAll()">
+                <span>⚡ 一鍵全體抽籤</span>
+            </button>
+            <button class="btn-indiv" onclick="prepareIndividualDraw()">
+                <span>👤 個別依序抽籤</span>
+            </button>
+            <button class="btn-reset" onclick="resetApp()">
+                <span>🔄 清除 / 重設名單</span>
+            </button>
+        </div>
+
+        <!-- Notice -->
+        <div class="rules-bar">
+            🔒 安全機制：演算法確保「所有人不抽中自己」，每人都有送禮對象！
+        </div>
+
+        <!-- Results Display Box -->
+        <div class="card">
+            <div class="card-title">
+                <span>🎯 抽籤結果對照表</span>
+            </div>
+            <div class="results-container" id="results-list">
+                <div class="empty-state">尚未抽籤。請點擊上方按鈕開始抽籤！</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            ❄️ 飄雪聖誕抽籤工具 · 交換禮物專用 ❄️
+        </div>
+    </div>
+
+    <!-- Modal for revealing individual draws -->
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <div class="modal-title">🎁 抽籤結果</div>
+            <div id="modal-giver-text" style="font-size: 14px; color: #555;"></div>
+            <div class="modal-result" id="modal-receiver-text">???</div>
+            <p style="font-size: 11px; color: #888; margin-bottom: 15px;">請記住你的抽籤對象，不要透露喔！</p>
+            <button class="modal-btn" onclick="closeModal()">知道了！</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SNOWING ANIMATION ---
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const flakes = [];
+        for (let i = 0; i < 80; i++) {
+            flakes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 3 + 1,
+                d: Math.random() * 1 + 0.5,
+                speedX: Math.random() * 1 - 0.5,
+                speedY: Math.random() * 1.5 + 0.8
+            });
+        }
+
+        function drawSnow() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.beginPath();
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                ctx.moveTo(f.x, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+
+                f.y += f.speedY;
+                f.x += f.speedX;
+
+                if (f.y > height) {
+                    f.y = -10;
+                    f.x = Math.random() * width;
+                }
+            }
+            ctx.fill();
+            requestAnimationFrame(drawSnow);
+        }
+        drawSnow();
+
+        // --- APP LOGIC ---
+        const namesInput = document.getElementById('names-input');
+        const countBadge = document.getElementById('count-badge');
+        const resultsList = document.getElementById('results-list');
+        const modal = document.getElementById('result-modal');
+        const modalGiver = document.getElementById('modal-giver-text');
+        const modalReceiver = document.getElementById('modal-receiver-text');
+
+        let participants = [];
+        let pairings = {}; // giver -> receiver
+
+        function getParticipants() {
+            return namesInput.value
+                .split('\n')
+                .map(n => n.trim())
+                .filter(n => n.length > 0);
+        }
+
+        function updateCount() {
+            const list = getParticipants();
+            countBadge.textContent = `${list.length} 人`;
+        }
+
+        namesInput.addEventListener('input', updateCount);
+        updateCount();
+
+        // Derangement generation (no one gets themselves)
+        function generateDerangement(arr) {
+            if (arr.length < 2) return null;
+            let attempt = 0;
+            while (attempt < 1000) {
+                let shuffled = [...arr];
+                // Shuffle
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                
+                let valid = true;
+                for (let i = 0; i < arr.length; i++) {
+                    if (arr[i] === shuffled[i]) {
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid) {
+                    const pair = {};
+                    for (let i = 0; i < arr.length; i++) {
+                        pair[arr[i]] = shuffled[i];
+                    }
+                    return pair;
+                }
+                attempt++;
+            }
+            return null;
+        }
+
+        // ONE-CLICK DRAW ALL
+        function drawAll() {
+            participants = getParticipants();
+            if (participants.length < 2) {
+                alert('請至少輸入 2 位參加者！');
+                return;
+            }
+
+            const result = generateDerangement(participants);
+            if (!result) {
+                alert('配對失敗，請重試！');
+                return;
+            }
+
+            pairings = result;
+            renderResults(true);
+        }
+
+        // INDIVIDUAL DRAW PREPARATION
+        function prepareIndividualDraw() {
+            participants = getParticipants();
+            if (participants.length < 2) {
+                alert('請至少輸入 2 位參加者！');
+                return;
+            }
+
+            const result = generateDerangement(participants);
+            if (!result) {
+                alert('配對失敗，請重試！');
+                return;
+            }
+
+            pairings = result;
+            renderResults(false);
+        }
+
+        function renderResults(revealAll = false) {
+            resultsList.innerHTML = '';
+            participants.forEach(name => {
+                const row = document.createElement('div');
+                row.className = 'pair-row';
+
+                const giverSpan = document.createElement('span');
+                giverSpan.className = 'giver';
+                giverSpan.textContent = `👤 ${name}`;
+
+                const arrowSpan = document.createElement('span');
+                arrowSpan.className = 'arrow';
+                arrowSpan.textContent = '➔';
+
+                const receiverBox = document.createElement('div');
+                receiverBox.className = 'receiver-box';
+
+                if (revealAll) {
+                    receiverBox.innerHTML = `<span class="revealed-name">🎁 ${pairings[name]}</span>`;
+                } else {
+                    receiverBox.innerHTML = `
+                        <span class="hidden-gift">❓ 未抽取</span>
+                        <button class="btn-draw-single" onclick="revealSingle('${name}')">抽取</button>
+                    `;
+                }
+
+                row.appendChild(giverSpan);
+                row.appendChild(arrowSpan);
+                row.appendChild(receiverBox);
+                resultsList.appendChild(row);
+            });
+        }
+
+        function revealSingle(giver) {
+            const receiver = pairings[giver];
+            modalGiver.innerHTML = `<strong>${giver}</strong> 抽中的對象是：`;
+            modalReceiver.textContent = `🎁 ${receiver}`;
+            modal.style.display = 'flex';
+
+            // After revealing, update that row to show revealed name
+            const rows = resultsList.querySelectorAll('.pair-row');
+            rows.forEach(row => {
+                const gText = row.querySelector('.giver').textContent;
+                if (gText.includes(giver)) {
+                    const rBox = row.querySelector('.receiver-box');
+                    rBox.innerHTML = `<span class="revealed-name">🎁 ${receiver}</span>`;
+                }
+            });
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        function resetApp() {
+            if (confirm('確定要清除名單和抽籤結果嗎？')) {
+                namesInput.value = '';
+                resultsList.innerHTML = '<div class="empty-state">尚未抽籤。請點擊上方按鈕開始抽籤！</div>';
+                updateCount();
+            }
+        }
+    </script>
+</body>
+</html>
